@@ -46,7 +46,6 @@ body {
   gap: 1.5rem;
   align-items: flex-end;
   padding: 2rem clamp(1.25rem, 4vw, 3rem) 1rem;
-  animation: rise 0.7s ease both;
 }
 
 .brand { display: flex; gap: 1rem; align-items: center; }
@@ -83,7 +82,6 @@ main {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.9rem;
-  animation: rise 0.8s ease 0.08s both;
 }
 
 .stat {
@@ -108,7 +106,6 @@ main {
 .sites {
   display: grid;
   gap: 1.25rem;
-  animation: rise 0.9s ease 0.14s both;
 }
 
 .site {

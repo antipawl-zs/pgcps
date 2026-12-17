@@ -3,11 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Aruba Switch Inventory</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <title>Aruba Switch Inventory — Bond Mill</title>
   <link rel="stylesheet" href="styles.css" />
+  <script type="application/json" id="inventory-data">{"generated_at": "2026-12-17T21:07:07.044955+00:00", "vendor": "Aruba", "site_count": 1, "totals": {"sites_scanned": 1, "sites_reachable": 0, "ssh_open_hosts": 0, "aruba_switches": 0, "reachable_switches": 0, "up_interfaces": 0}, "sites": [{"id": "bondmill", "name": "Bond Mill Elementary", "abbreviation": "BONDM", "network_prefix": "10.21.x.x", "scanned_at": "2026-12-17T21:07:07.044955+00:00", "candidates_probed": 273, "ssh_open_hosts": 0, "switch_count": 0, "aruba_count": 0, "reachable_count": 0, "up_interface_total": 0, "switches": [], "discovery_hosts": [], "status": "unreachable", "message": "Bond Mill (10.21.x.x) has no SSH listeners from this Cloud Agent. Run the scan on My Machines ~/PGCPS with VIA connected, then refresh."}], "credentials_profiles": ["daclark", "admin"], "scan_note": "Bond Mill (10.21.x.x) has no SSH listeners from this Cloud Agent. Run the scan on My Machines ~/PGCPS with VIA connected, then refresh."}</script>
 </head>
 <body>
   <div class="atmosphere" aria-hidden="true"></div>
@@ -19,17 +17,43 @@
         <p class="tagline">Bond Mill Elementary (BONDM) · 10.21.x.x</p>
       </div>
     </div>
-    <div class="meta" id="scan-meta">Loading scan…</div>
+    <div class="meta" id="scan-meta">
+      Vendor: <strong>Aruba</strong><br />
+      Generated: 12/17/2026, 09:07:07 PM ET<br />
+      Profiles: daclark, admin
+    </div>
   </header>
-
   <main>
-    <section class="totals" id="totals" aria-label="Totals"></section>
-    <section class="sites" id="sites" aria-label="Sites"></section>
+    <section class="totals" id="totals" aria-label="Totals">
+      <article class="stat"><div class="label">Sites scanned</div><div class="value">1</div></article>
+      <article class="stat"><div class="label">Sites reachable</div><div class="value">0</div></article>
+      <article class="stat"><div class="label">Aruba switches</div><div class="value">0</div></article>
+      <article class="stat"><div class="label">Up interfaces</div><div class="value">0</div></article>
+    </section>
+    <section class="sites" id="sites" aria-label="Sites">
+      <article class="site">
+        <div class="site-head">
+          <div>
+            <h2>Bond Mill Elementary<span class="abbr">BONDM</span></h2>
+            <span class="badge bad">unreachable</span>
+          </div>
+          <div class="net">10.21.x.x</div>
+        </div>
+        <div class="counts">
+          <div>SSH open hosts: <strong>0</strong></div>
+          <div>Aruba switches: <strong>0</strong></div>
+          <div>Reachable: <strong>0</strong></div>
+          <div>Up interfaces: <strong>0</strong></div>
+          <div>Candidates probed: <strong>273</strong></div>
+        </div>
+        <p class="message">Bond Mill (10.21.x.x) has no SSH listeners from this Cloud Agent. Run the scan on My Machines ~/PGCPS with VIA connected, then refresh.</p>
+        <p class="empty">No switches discovered on this site.</p>
+      </article>
+    </section>
   </main>
-
   <footer>
-    <span>Local nginx inventory</span>
-    <span id="footer-stamp"></span>
+    <span>Local inventory site · http://127.0.0.1:8080/</span>
+    <span id="footer-stamp">Scan 12/17/2026, 09:07:07 PM ET</span>
   </footer>
   <script src="app.js"></script>
 </body>

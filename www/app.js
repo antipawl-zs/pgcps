@@ -1,4 +1,12 @@
 async function loadInventory() {
+  const embedded = document.getElementById("inventory-data");
+  if (embedded && embedded.textContent.trim()) {
+    try {
+      return JSON.parse(embedded.textContent);
+    } catch (_err) {
+      /* fall through to fetch */
+    }
+  }
   const response = await fetch("data/inventory.json", { cache: "no-store" });
   if (!response.ok) throw new Error(`Failed to load inventory (${response.status})`);
   return response.json();

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-17T20:46:50.168507+00:00",
+  "generated_at": "2026-12-17T21:07:07.044955+00:00",
   "vendor": "Aruba",
   "site_count": 1,
   "totals": {
@@ -16,7 +16,7 @@
       "name": "Bond Mill Elementary",
       "abbreviation": "BONDM",
       "network_prefix": "10.21.x.x",
-      "scanned_at": "2026-12-17T20:46:50.168507+00:00",
+      "scanned_at": "2026-12-17T21:07:07.044955+00:00",
       "candidates_probed": 273,
       "ssh_open_hosts": 0,
       "switch_count": 0,
@@ -26,12 +26,12 @@
       "switches": [],
       "discovery_hosts": [],
       "status": "unreachable",
-      "message": "Bond Mill (10.21.x.x) scan from Cloud Agent found no SSH hosts. Re-run on a VIA-connected My Machines worker (~/PGCPS) and refresh this page."
+      "message": "Bond Mill (10.21.x.x) has no SSH listeners from this Cloud Agent. Run the scan on My Machines ~/PGCPS with VIA connected, then refresh."
     }
   ],
   "credentials_profiles": [
     "daclark",
     "admin"
   ],
-  "scan_note": "Bond Mill (10.21.x.x) scan from Cloud Agent found no SSH hosts. Re-run on a VIA-connected My Machines worker (~/PGCPS) and refresh this page."
+  "scan_note": "Bond Mill (10.21.x.x) has no SSH listeners from this Cloud Agent. Run the scan on My Machines ~/PGCPS with VIA connected, then refresh."
 }
