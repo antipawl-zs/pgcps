@@ -1,0 +1,40 @@
+{
+  "generated_at": "2026-12-17T21:13:50.534629+00:00",
+  "vendor": "Aruba",
+  "site_count": 1,
+  "totals": {
+    "sites_scanned": 1,
+    "sites_reachable": 0,
+    "ssh_open_hosts": 0,
+    "aruba_switches": 0,
+    "reachable_switches": 0,
+    "up_interfaces": 0,
+    "stack_members": 0
+  },
+  "sites": [
+    {
+      "id": "bondmill",
+      "name": "Bond Mill Elementary",
+      "abbreviation": "BONDM",
+      "network_prefix": "10.21.x.x",
+      "scanned_at": "2026-12-17T21:13:50.534629+00:00",
+      "candidates_probed": 273,
+      "ssh_open_hosts": 0,
+      "switch_count": 0,
+      "aruba_count": 0,
+      "reachable_count": 0,
+      "up_interface_total": 0,
+      "switches": [],
+      "discovery_hosts": [],
+      "status": "unreachable",
+      "message": "Switch count equals Aruba stack member count (not mgmt IP count). Bond Mill still unreachable from Cloud Agent \u2014 re-scan on My Machines ~/PGCPS with VIA.",
+      "stack_member_total": 0,
+      "mgmt_hosts": 0
+    }
+  ],
+  "credentials_profiles": [
+    "daclark",
+    "admin"
+  ],
+  "scan_note": "Switch count equals Aruba stack member count (not mgmt IP count). Bond Mill still unreachable from Cloud Agent \u2014 re-scan on My Machines ~/PGCPS with VIA."
+}
