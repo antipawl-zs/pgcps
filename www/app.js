@@ -25,10 +25,11 @@ function badge(status) {
 
 function renderTotals(data) {
   const t = data.totals || {};
+  const switchTotal = t.aruba_switches ?? t.stack_members ?? 0;
   const items = [
     ["Sites scanned", t.sites_scanned ?? data.site_count ?? 0],
     ["Sites reachable", t.sites_reachable ?? 0],
-    ["Aruba switches", t.aruba_switches ?? 0],
+    ["Switches (stack members)", switchTotal],
     ["Up interfaces", t.up_interfaces ?? 0],
   ];
   document.getElementById("totals").innerHTML = items
@@ -53,6 +54,7 @@ function renderSwitchRows(switches) {
         <td data-label="Hostname" class="mono">${fmt(sw.hostname)}</td>
         <td data-label="IP" class="mono">${fmt(sw.ip)}</td>
         <td data-label="Model">${fmt(sw.model)}</td>
+        <td data-label="Stack / switches" class="mono">${fmt(sw.stack_members ?? sw.switch_count ?? 1)}</td>
         <td data-label="Software" class="mono">${fmt(sw.software)}</td>
         <td data-label="Serial" class="mono">${fmt(sw.serial)}</td>
         <td data-label="Up ifaces" class="mono">${fmt(sw.up_interfaces)}</td>
@@ -65,7 +67,7 @@ function renderSwitchRows(switches) {
     <table>
       <thead>
         <tr>
-          <th>Hostname</th><th>IP</th><th>Model</th><th>Software</th>
+          <th>Hostname</th><th>IP</th><th>Model</th><th>Stack / switches</th><th>Software</th>
           <th>Serial</th><th>Up ifaces</th><th>VLANs</th><th>Auth</th>
         </tr>
       </thead>
@@ -90,8 +92,9 @@ function renderSites(data) {
         </div>
         <div class="counts">
           <div>SSH open hosts: <strong>${site.ssh_open_hosts}</strong></div>
-          <div>Aruba switches: <strong>${site.aruba_count}</strong></div>
-          <div>Reachable: <strong>${site.reachable_count}</strong></div>
+          <div>Mgmt hosts / stacks: <strong>${site.mgmt_hosts ?? site.reachable_count ?? 0}</strong></div>
+          <div>Switches (stack members): <strong>${site.switch_count ?? site.stack_member_total ?? site.aruba_count ?? 0}</strong></div>
+          <div>Reachable mgmt: <strong>${site.reachable_count}</strong></div>
           <div>Up interfaces: <strong>${site.up_interface_total}</strong></div>
           <div>Candidates probed: <strong>${site.candidates_probed}</strong></div>
         </div>

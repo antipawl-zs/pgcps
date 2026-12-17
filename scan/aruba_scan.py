@@ -29,6 +29,10 @@ COMMANDS = [
     "show version",
     "show inventory",
     "show modules",
+    "show stack",
+    "show stacking",
+    "show vsf",
+    "show vsf detail",
     "show interface brief",
     "show interfaces brief",
     "show vlan summary",
@@ -153,6 +157,80 @@ def count_up_interfaces(text: str) -> int:
     return count
 
 
+def parse_stack_member_count(outputs: dict) -> int:
+    """Return chassis/stack member count. Standalone switches count as 1.
+
+    Switch count must match the Aruba stack member number (VSF / stacking),
+    not the number of management IPs discovered.
+    """
+    blob_parts = []
+    for key in (
+        "show stack",
+        "show stacking",
+        "show vsf",
+        "show vsf detail",
+        "show system",
+        "show modules",
+        "show inventory",
+    ):
+        if key in outputs and outputs[key]:
+            blob_parts.append(outputs[key])
+    blob = "\n".join(blob_parts)
+    if not blob.strip():
+        return 1
+
+    explicit = first_match(
+        [
+            r"Members?\s+in\s+Stack\s*[:=]\s*(\d+)",
+            r"Stack\s+Members?\s*[:=]\s*(\d+)",
+            r"Number\s+of\s+Members?\s*[:=]\s*(\d+)",
+            r"VSF\s+Members?\s*[:=]\s*(\d+)",
+            r"Total\s+Members?\s*[:=]\s*(\d+)",
+        ],
+        blob,
+    )
+    if explicit and explicit.isdigit() and int(explicit) > 0:
+        return int(explicit)
+
+    # AOS-S / ProCurve stack tables: member id in first column
+    member_ids: set[int] = set()
+    for line in blob.splitlines():
+        line = line.strip()
+        if not line or re.search(r"member\s+id|mac address|----|role\s+status", line, re.I):
+            continue
+        # VSF / stack rows: "1  primary  ready" or "1  xxxx  JLxxx  Commander"
+        m = re.match(
+            r"^(\d+)\s+(\S+).*\b(commander|member|standby|primary|secondary|ready|active|inactive|not\s+joined)\b",
+            line,
+            re.I,
+        )
+        if m:
+            member_ids.add(int(m.group(1)))
+            continue
+        m = re.match(r"^Member\s+(\d+)\b", line, re.I)
+        if m:
+            member_ids.add(int(m.group(1)))
+            continue
+        # Inventory chassis lines: "1  JLxxx ..."
+        m = re.match(r"^(\d+)\s+(JL\w+|R8\w+|Aruba|6300|6200|6100|2930|3810|5400)", line, re.I)
+        if m:
+            member_ids.add(int(m.group(1)))
+
+    if member_ids:
+        return max(len(member_ids), max(member_ids))
+
+    # Modules table often lists one chassis/module slot per stack member
+    module_slots = set()
+    for line in blob.splitlines():
+        m = re.match(r"^(\d+)\s+.+\b(chassis|management|fabric)\b", line, re.I)
+        if m:
+            module_slots.add(int(m.group(1)))
+    if module_slots:
+        return len(module_slots)
+
+    return 1
+
+
 def parse_switch(ip: str, profile: str, ssh_result: dict) -> dict:
     outputs = ssh_result.get("outputs") or {}
     blob = "\n".join(outputs.values())
@@ -205,6 +283,8 @@ def parse_switch(ip: str, profile: str, ssh_result: dict) -> dict:
         # Aruba CLI accepted show commands; treat as likely Aruba if auth succeeded with useful output
         is_aruba = "show system" in outputs or "show inventory" in outputs
 
+    stack_members = parse_stack_member_count(outputs) if ssh_result.get("ok") else 0
+
     return {
         "ip": ip,
         "profile_used": profile,
@@ -214,6 +294,8 @@ def parse_switch(ip: str, profile: str, ssh_result: dict) -> dict:
         "model": model,
         "serial": serial,
         "software": version,
+        "stack_members": stack_members,
+        "switch_count": stack_members,  # switch count == stack member count
         "up_interfaces": up_ifaces,
         "vlan_count": vlan_count,
         "banner": ssh_result.get("banner"),
@@ -240,6 +322,8 @@ def inventory_host(host: dict, profiles: list[dict]) -> dict:
         "model": None,
         "serial": None,
         "software": None,
+        "stack_members": 0,
+        "switch_count": 0,
         "up_interfaces": 0,
         "vlan_count": None,
         "banner": None,
@@ -247,6 +331,19 @@ def inventory_host(host: dict, profiles: list[dict]) -> dict:
         "open_ports": host.get("open_ports", []),
         "raw_commands": [],
     }
+
+
+def stack_switch_total(entries: list[dict]) -> int:
+    """Sum stack members across management IPs (each stack contributes its member count)."""
+    total = 0
+    for entry in entries:
+        members = entry.get("stack_members")
+        if members is None:
+            members = entry.get("switch_count")
+        if not members and entry.get("reachable"):
+            members = 1
+        total += int(members or 0)
+    return total
 
 
 def scan_site(site: dict, discovery: dict, profiles: list[dict]) -> dict:
@@ -258,6 +355,8 @@ def scan_site(site: dict, discovery: dict, profiles: list[dict]) -> dict:
 
     aruba = [s for s in switches if s.get("is_aruba")]
     reachable = [s for s in switches if s.get("reachable")]
+    counted = aruba or reachable
+    switch_total = stack_switch_total(counted)
     return {
         "id": site["id"],
         "name": site["name"],
@@ -266,10 +365,12 @@ def scan_site(site: dict, discovery: dict, profiles: list[dict]) -> dict:
         "scanned_at": started,
         "candidates_probed": len(candidate_ips(site, discovery)),
         "ssh_open_hosts": len(hosts),
-        "switch_count": len(aruba) if aruba else len(reachable),
-        "aruba_count": len(aruba),
+        "mgmt_hosts": len(counted),
+        "stack_member_total": switch_total,
+        "switch_count": switch_total,  # equals stack member total
+        "aruba_count": switch_total if aruba else 0,
         "reachable_count": len(reachable),
-        "up_interface_total": sum(s.get("up_interfaces") or 0 for s in aruba or reachable),
+        "up_interface_total": sum(s.get("up_interfaces") or 0 for s in counted),
         "switches": aruba or reachable or switches,
         "discovery_hosts": hosts,
         "status": "ok" if hosts else "unreachable",
@@ -291,8 +392,9 @@ def main() -> int:
         print(f"Scanning {site['name']} ({site.get('network_prefix')}) ...", flush=True)
         result = scan_site(site, config["discovery"], profiles)
         print(
-            f"  ssh_open={result['ssh_open_hosts']} aruba={result['aruba_count']} "
-            f"reachable={result['reachable_count']} status={result['status']}",
+            f"  ssh_open={result['ssh_open_hosts']} stacks={result.get('mgmt_hosts', 0)} "
+            f"switches/stack_members={result['switch_count']} "
+            f"reachable_mgmt={result['reachable_count']} status={result['status']}",
             flush=True,
         )
         sites_out.append(result)
@@ -305,7 +407,9 @@ def main() -> int:
             "sites_scanned": len(sites_out),
             "sites_reachable": sum(1 for s in sites_out if s["status"] == "ok"),
             "ssh_open_hosts": sum(s["ssh_open_hosts"] for s in sites_out),
-            "aruba_switches": sum(s["aruba_count"] for s in sites_out),
+            "mgmt_hosts": sum(s.get("mgmt_hosts", 0) for s in sites_out),
+            "aruba_switches": sum(s["switch_count"] for s in sites_out),
+            "stack_members": sum(s.get("stack_member_total", s["switch_count"]) for s in sites_out),
             "reachable_switches": sum(s["reachable_count"] for s in sites_out),
             "up_interfaces": sum(s["up_interface_total"] for s in sites_out),
         },
