@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-17T21:10:02.462955+00:00",
+  "generated_at": "2026-12-17T21:13:50.534629+00:00",
   "vendor": "Aruba",
   "site_count": 1,
   "totals": {
@@ -17,7 +17,7 @@
       "name": "Bond Mill Elementary",
       "abbreviation": "BONDM",
       "network_prefix": "10.21.x.x",
-      "scanned_at": "2026-12-17T21:10:02.462955+00:00",
+      "scanned_at": "2026-12-17T21:13:50.534629+00:00",
       "candidates_probed": 273,
       "ssh_open_hosts": 0,
       "switch_count": 0,
